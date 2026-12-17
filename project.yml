@@ -1,0 +1,21 @@
+name: TDKPULSEEQ
+options:
+  bundleIdPrefix: com.tdk
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  TDKPULSEEQ:
+    type: application
+    platform: iOS
+    sources:
+      - path: TDKPULSEEQ
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tdk.pulseeq.ios
+        PRODUCT_NAME: TDK PULSE EQ
+        SWIFT_VERSION: 5.0
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        CODE_SIGN_STYLE: Automatic

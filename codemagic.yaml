@@ -1,0 +1,30 @@
+workflows:
+  ios-unsigned:
+    name: TDK PULSE EQ iOS build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen and generate project
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned app
+        script: |
+          xcodebuild -project TDKPULSEEQ.xcodeproj \
+            -scheme TDKPULSEEQ \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package unsigned IPA
+        script: |
+          APP_PATH="build/Build/Products/Release-iphoneos/TDK PULSE EQ.app"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r TDK-PULSE-EQ-unsigned.ipa Payload
+    artifacts:
+      - TDK-PULSE-EQ-unsigned.ipa
+      - build/Build/Products/Release-iphoneos/*.app
