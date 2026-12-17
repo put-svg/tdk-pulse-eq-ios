@@ -41,7 +41,6 @@ scripts:
       echo "EXECUTABLE: $EXECUTABLE"
       file "$APP_PATH/$EXECUTABLE"
       du -sh "$APP_PATH"
-      ls -lh "$APP_PATH/$EXECUTABLE"
   - name: Package IPA
     script: |
       set -e
@@ -51,7 +50,6 @@ scripts:
       cp -R "$APP_PATH" Payload/
       zip -qry TDK-PULSE-EQ-unsigned.ipa Payload
       unzip -t TDK-PULSE-EQ-unsigned.ipa
-      echo "FINAL IPA:"
       ls -lh TDK-PULSE-EQ-unsigned.ipa
 artifacts:
   - TDK-PULSE-EQ-unsigned.ipa
