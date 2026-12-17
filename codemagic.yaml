@@ -1,53 +1,57 @@
 workflows:
-  ios-unsigned:
-    name: TDK PULSE EQ iOS build
-    max_build_duration: 60
-    instance_type: mac_mini_m2
+ios-unsigned:
+name: TDK PULSE EQ iOS build
+max_build_duration: 60
+instance_type: mac_mini_m2
 
-    environment:
-      xcode: latest
-
-    scripts:
-      - name: Install XcodeGen
-        script: |
-          brew install xcodegen
-          xcodegen generate
-
-      - name: Build iOS app
-        script: |
-          set -e
-
-          xcodebuild \
-            -project TDKPULSEEQ.xcodeproj \
-            -scheme TDKPULSEEQ \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-
-      - name: Package IPA
-        script: |
-          set -e
-
-          APP_PATH="build/Build/Products/Release-iphoneos/TDK PULSE EQ.app"
-
-          if [ ! -d "$APP_PATH" ]; then
-            echo "ERROR: App not found"
-            exit 1
-          fi
-
-          rm -rf Payload
-          mkdir -p Payload
-
-          cp -R "$APP_PATH" Payload/
-
-          zip -qry TDK-PULSE-EQ-unsigned.ipa Payload
-
-          unzip -t TDK-PULSE-EQ-unsigned.ipa
-
-          ls -lh TDK-PULSE-EQ-unsigned.ipa
-
-    artifacts:
-      - TDK-PULSE-EQ-unsigned.ipa
-      - build/Build/Products/Release-iphoneos/*.app
+environment:
+  xcode: latest
+scripts:
+  - name: Install XcodeGen
+    script: |
+      set -e
+      brew install xcodegen
+      xcodegen generate
+  - name: Build iOS app
+    script: |
+      set -e
+      xcodebuild \
+        -project TDKPULSEEQ.xcodeproj \
+        -scheme TDKPULSEEQ \
+        -configuration Release \
+        -destination 'generic/platform=iOS' \
+        -derivedDataPath build \
+        CODE_SIGNING_ALLOWED=NO \
+        build
+  - name: Verify app
+    script: |
+      set -e
+      APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
+      if [ -z "$APP_PATH" ]; then
+        echo "ERROR: App bundle not found"
+        exit 1
+      fi
+      echo "APP PATH: $APP_PATH"
+      ls -lah "$APP_PATH"
+      EXECUTABLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP_PATH/Info.plist")
+      if [ ! -f "$APP_PATH/$EXECUTABLE" ]; then
+        echo "ERROR: Executable missing"
+        exit 1
+      fi
+      echo "EXECUTABLE: $EXECUTABLE"
+      file "$APP_PATH/$EXECUTABLE"
+      du -sh "$APP_PATH"
+      ls -lh "$APP_PATH/$EXECUTABLE"
+  - name: Package IPA
+    script: |
+      set -e
+      APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
+      rm -rf Payload
+      mkdir Payload
+      cp -R "$APP_PATH" Payload/
+      zip -qry TDK-PULSE-EQ-unsigned.ipa Payload
+      unzip -t TDK-PULSE-EQ-unsigned.ipa
+      echo "FINAL IPA:"
+      ls -lh TDK-PULSE-EQ-unsigned.ipa
+artifacts:
+  - TDK-PULSE-EQ-unsigned.ipa
